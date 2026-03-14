@@ -1,0 +1,9 @@
+#!/bin/sh
+
+# picolisp Alternative.net project
+
+PORT=8081
+kill "$(lsof -t -i:$PORT)"
+cd ~/proj/altpil || exit
+st bash -i -c 'vim -c ":source .viconf"' &
+./runme &
