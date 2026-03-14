@@ -1,0 +1,88 @@
+naming conventions
+* generated CSS classes dont contain dashes but end with dash
+* non-generated CSS classes start with capital letter, use CamelCase, and end
+  with underscore
+  (if they ended with dash then on browsers that ignore case some of them could
+  be mistaken for my CSS-generating keywords, eg Menu1- could be treated by
+  case-ignoring browser as menu1- and that would be taken as margin
+  with value "enu1")
+* html ids begin with capital letter, eg Myid
+* my global url constants start with *U_, so they can be then injected into html
+  in one swoop when JS needs them
+* unsorted
+nm       name
+cont     container
+bu       button
+m        menu
+cl       class
+sec      section
+lnk      link
+
+dirs:
+res        public resources (js, css, svg, images etc)
+tmp/imgs   need to exist, img dirs are copied here when edited
+
+when you get 'trimming empty <span>' for an icon span then convert <span> to
+<div> with ib- class
+
+possible improvements
+<select> should send shortcut for value instead of whole value
+
+
+DigitalOcean setup
+sudo apt-get install -y nginx supervisor
+sudo apt-get install -y imagemagick
+# copy whole app to /var/www/altnet on DigitalOcean server
+sudo chown -R www-data:www-data /var/www/altnet
+vim /etc/supervisor/conf.d/altnet.conf
+=>
+[program:altnet]
+command=/usr/bin/pil @lib/http.l @lib/xhtml.l @lib/form.l u.l s.l  --server 8081 +
+directory=/var/www/altnet
+user=www-data
+autostart=true
+autorestart=true
+startretries=3
+redirect_stderr=true
+stdout_logfile=/var/www/logs/altnet.log
+--
+# Picolisp apps need .pil dir, in my working example .pil under / was created,
+# but that /.pil still needed to be owned by www-data user
+mkdir /.pil
+sudo chown -R www-data:www-data /.pil
+sudo service supervisor start
+curl http://icanhazip.com/
+=> externalip
+# access app from your laptop
+curl externalip:8081 
+# install nginx
+sudo vim /etc/nginx/sites-available/default
+=>
+upstream http_backend {
+    server 127.0.0.1:5000;
+    keepalive 32;
+}
+server {
+  listen 80 default_server;
+  listen [::]:80 default_server;
+  root /var/www/altnet;
+  server_name _;
+  # Make site accessible from http://localhost/
+  server_name localhost;
+  location / {
+    proxy_pass http://http_backend;
+
+    proxy_http_version 1.1;
+    proxy_set_header Connection "";
+
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header Host $http_host;
+
+    access_log /var/www/logs/do-clojure-web.access.log;
+    error_log /var/www/logs/do-clojure-web.error.log;
+  }
+}
+sudo service nginx start
+# access app from your laptop (its running on port 80 now)
+curl externalip
+

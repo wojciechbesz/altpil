@@ -1,0 +1,5 @@
+#!/bin/sh
+
+# generate m.css
+
+{ cat css/reset.css; ./k2css *.l js/*.js; cat custom.css; } > m.css

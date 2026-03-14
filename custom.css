@@ -1,0 +1,229 @@
+/* CUSTOM HAND-WRITTEN CSS */
+
+@font-face {
+  font-family: ProximaNovaCondRegular;
+  src: url("fonts/ProximaNovaCondRegular.otf") format("opentype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: ProximaNovaCondSemibold;
+  src: url("fonts/ProximaNovaCondSemibold.otf") format("opentype");
+  font-display: swap;
+}
+@font-face {
+  font-family: 'ProximaNovaRegular';
+  src: url("fonts/ProximaNovaRegular.otf") format("opentype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'ProximaNovaSbold';
+  src: url("fonts/ProximaNovaSbold.otf") format("opentype");
+  font-display: swap;
+}
+
+.Fr_ {
+  font-family: ProximaNovaRegular, Helvetica Neue, Helvetica, Arial, sans-serif;
+}
+
+.Fb_ {
+  font-family: ProximaNovaSbold, Helvetica Neue, Helvetica, Arial, sans-serif;
+}
+
+.Fcr_ {
+  font-family: ProximaNovaCondRegular, Helvetica Neue, Helvetica, Arial, sans-serif;
+}
+.Fcb_ {
+  font-family: ProximaNovaCondSemibold, Helvetica Neue, Helvetica, Arial, sans-serif;
+}
+
+.RightArWh_ {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' d='M8.122 24l-4.122-4 8-8-8-8 4.122-4 11.878 12z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+}
+
+.RightArGr_ {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2338a169' d='M8.122 24l-4.122-4 8-8-8-8 4.122-4 11.878 12z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+}
+
+.LineClamp3_ {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.CardGrad_ {
+    background: linear-gradient(to bottom,rgba(40,94,97,0),#285E61);
+}
+
+/* --baba6*/
+.GreLnk_ {
+    color: var(--gre7);
+}
+.GreLnk_:hover, .GreLnk_:focus {
+    color: var(--gre9);
+    text-decoration: underline;
+}
+
+.ChatIcon_ {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000'%3E%3Cpath fill='white' d='M786 429q0 77-53 143T590 676t-197 38q-48 0-98-9-70 49-155 72-21 5-48 9h-2q-6 0-12-5t-6-12q-1-1-1-3t1-4 1-3l1-3 2-3 2-3 3-3 2-2q3-3 13-14t15-16 12-17 14-21 11-25q-69-40-108-98T0 429q0-78 53-144t143-104 197-38 197 38 143 104 53 144zm214 142q0 67-40 126t-108 98q5 14 11 25t14 21 13 16 14 17 13 14l2 2 3 3q1 1 2 3t2 3l1 3 1 3 1 4-1 3q-2 8-7 13t-12 4q-28-4-48-9-86-23-156-72-50 9-98 9-151 0-263-74 32 3 49 3 90 0 172-25t148-72q69-52 107-119t37-141q0-43-13-85 72 39 114 99t42 128z'/%3E%3C/svg%3E ");
+  background-repeat: no-repeat;
+}
+
+.CogIcon_ {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 857.1 1000'%3E%3Cpath fill='white' d='M571 500q0-59-41-101t-101-42-101 42-42 101 42 101 101 42 101-42 41-101zm286-61v124q0 7-4 13t-11 7l-104 16q-10 30-21 51 19 27 59 77 6 6 6 13t-5 13q-15 21-55 61t-53 39q-7 0-14-5l-77-60q-25 13-51 21-9 76-16 104-4 16-20 16H367q-8 0-14-5t-6-12l-16-103q-27-9-50-21l-79 60q-6 5-14 5t-14-6q-70-64-92-94-4-5-4-13 0-6 5-12 8-12 28-37t30-40q-15-28-23-55L16 581q-7-1-11-7t-5-13V437q0-7 5-13t10-7l104-16q8-25 22-51-23-32-60-77-6-7-6-14 0-5 5-12 15-20 55-60t53-40q7 0 15 5l77 60q24-13 50-21 9-76 17-104 3-16 20-16h124q7 0 13 5t7 12l15 103q28 9 51 20l79-59q5-5 13-5 7 0 14 5 72 67 92 95 4 5 4 12t-4 13q-9 12-29 37t-30 40q15 28 23 54l102 16q7 1 12 7t4 13z'/%3E%3C/svg%3E ");
+  background-repeat: no-repeat;
+}
+
+.HeartIcon_ {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000' width='18'%3E%3Cpath fill='white' d='M500 929q-14 0-25-10L127 583l-15-15q-10-10-31-37t-38-54-30-67-13-77q0-123 71-192t196-70q34 0 70 12t67 33 54 38 42 38q20-20 42-38t54-38 67-33 70-12q125 0 196 70t71 192q0 123-128 251L525 919q-10 10-25 10z'%3E%3C/path%3E%3C/svg%3E ");
+  background-repeat: no-repeat;
+}
+
+.ThumbUpIco_ {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 928.6 1000'%3E%3Cpath fill='white' d='M143 750q0-15-11-25t-25-11q-15 0-25 11t-11 25q0 15 11 25t25 11q15 0 25-11t11-25zm89-286v357q0 15-10 25t-26 11H36q-15 0-25-11T0 821V464q0-14 11-25t25-10h160q15 0 26 10t10 25zm661 0q0 48-31 83 9 25 9 43 1 42-24 76 9 31 0 66-9 31-31 52 5 62-27 101-36 43-110 44h-72q-37 0-80-9t-68-16-67-22q-69-24-88-25-15 0-25-11t-11-25V464q0-14 10-25t24-11q13-1 42-33t57-67q38-49 56-67 10-10 17-27t10-27 8-34q4-22 7-34t11-29 19-28q10-11 25-11 25 0 46 6t33 15 22 22 14 25 7 28 2 25 1 22q0 21-6 43t-10 33-16 31q-1 4-5 10t-6 13-5 13h155q43 0 75 32t32 75z'/%3E%3C/svg%3E ");
+      background-repeat: no-repeat;
+}
+
+
+.G_:focus .Gfthumbs_, .G_:focus .Gfthumbs_  {
+  transform: scale(1.025);
+  filter: saturate(1);
+}
+
+.G_:hover .Ghcwhi_, .G_:focus .Ghcwhi_  {
+  color: white;
+}
+
+.G_:hover .Ghvisv_, .G_:focus .Ghvisv_  {
+  visibility: visible;
+}
+
+/* jsOnlyLightbox */
+
+@font-face {
+  font-family: fontello;
+
+  src: url("fonts/fontello.woff") format("woff");
+}
+
+.jslghtbx-prev.jslghtbx-no-img,
+.jslghtbx-next.jslghtbx-no-img {
+  border-top: unset;
+  border-bottom: unset;
+  border-left: unset;
+  border-right: unset;
+}
+
+.jslghtbx-close::after,
+.jslghtbx-prev.jslghtbx-no-img::after,
+.jslghtbx-next.jslghtbx-no-img::after {
+  color: white;
+  font-size: 2.5rem;
+  font-family: fontello;
+}
+
+.jslghtbx-prev.jslghtbx-no-img::after {
+  content: '\e822';
+}
+
+.jslghtbx-next.jslghtbx-no-img::after {
+  content: '\e823';
+}
+
+.jslghtbx-close:hover {
+  text-shadow: unset;
+}
+
+.jslghtbx-close::after {
+  content: '\e834';
+}
+
+.jslghtbx-prev.jslghtbx-active,
+.jslghtbx-next.jslghtbx-active {
+  background: gray;
+  padding: 5px;
+  min-width: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.jslghtbx-close:hover::after,
+.jslghtbx-prev.jslghtbx-no-img:hover::after,
+.jslghtbx-next.jslghtbx-no-img:hover::after {
+  color: #a0aec0;
+}
+
+.jslghtbx-prev.jslghtbx-active {
+  left: 0;
+}
+
+.jslghtbx-next.jslghtbx-active {
+  right: 0;
+}
+
+.jslghtbx {
+  backdrop-filter: blur(2px);
+}
+
+[role="tab"][aria-selected="true"] {
+    background: white;
+    color: black;
+}
+
+input[type="file"] {
+    display: none;
+}
+
+
+/* MicroModal */
+.modal {
+    display: none;
+}
+.modal ul {
+  list-style: none;
+  padding-inline-start: 0;
+}
+
+.modal.is-open {
+    display: block;
+}
+.modal__overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal__container {
+    background-color: #fff;
+    padding: 30px;
+    max-width: 500px;
+    max-height: 100vh;
+    border-radius: 4px;
+    overflow-y: auto;
+    box-sizing: border-box;
+}
+.modal__content {
+    margin-top: 2rem;
+    margin-bottom: 2rem;
+    line-height: 1.5;
+    color: rgba(0,0,0,.8);
+}
+#close-div {
+    width: 100%;
+    text-align: right;
+}
+#close {
+  display: inline-block;
+}
+

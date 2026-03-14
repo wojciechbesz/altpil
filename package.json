@@ -1,0 +1,10 @@
+{
+  "standard": {
+    "globals": [ "qs", "qsa", "byId", "byClass", "byName", "byTag", "isNil",
+                 "isHidden", "isVisible", "fc", "fn", "elts", "id", "runFnOnEsc",
+                 "cladd", "cldel", "cltog", "clswap", "newElt", "delChildren", "addListener",
+                 "onclick", "attset", "attdel", "isStr", "get", "run", "$",
+                 "delay", "XMLHttpRequest" ]
+  }
+}
+

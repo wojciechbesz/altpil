@@ -1,0 +1,3 @@
+#!/bin/sh
+
+vim -c ':vsp .serr' -c ':normal ' -c ':e debug.l' -c ':normal x' -c ':normal '

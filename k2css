@@ -1,0 +1,512 @@
+#!/usr/bin/picolisp /usr/lib/picolisp/lib.l
+
+# keywords to CSS
+# gather keywords from files and convert them to CSS rules
+
+# remove cnt chars from end of string
+(de cropr (Cnt Str)
+ (pack (head (- Cnt) (chop Str))))
+(test "foob" (cropr 2 "foobar"))
+# remove cnt chars from beginning of string
+(de cropl (Cnt Str )
+ (pack (tail (- Cnt) (chop Str))))
+(test "obar" (cropl 2 "foobar"))
+
+# 'member' with car
+(de m (X Lst) (car (member X Lst)))
+
+(de lmem (Elt Lst)
+   (let (R (reverse Lst)
+         I (index Elt R))
+      (tail I Lst)))
+(test (3 6) (lmem 3 (1 2 3 4 5 3 6)))
+(test '("<" "b" "a" "r" ">") (lmem "<" '("<" "f" "o" "o" ">" "<" "b" "a" "r" ">")))
+
+# same as pre? but returns first arg if successful
+(de pre1 (P S)
+  (when (pre? P S) P))
+(test "foo" (pre1 "foo" "foobar"))
+
+# replace all occurences of Any1 with Any2, Any2 can be list
+(de rep (Lst Any1 Any2)
+   (apply append
+      (mapcar
+         '((X)(if (= X Any1)
+               (if (pair Any2) Any2 (list Any2))
+               (list X) ))
+         Lst)))
+(test '(a b c X Y Z e f) (rep '(a b c d e f) 'd '(X Y Z)))
+(test '(a b c "\\" d e f) (rep '(a b c d e f) 'd '("\\" "d")))
+(test '(a "\\" : b "\\" : c) (rep '(a : b : c) ":" '("\\" ":")))
+(test '(a b c X e f) (rep '(a b c d e f) 'd 'X))
+
+# is X suffix of Word? If yes return index
+(de suf? (X W)
+  (offset (chop X) (chop W)))
+(test 3 (suf? "gra7" "bggra7"))
+
+(de subl (L N)
+ (let (a L R NIL)
+  (while a (let X (cut (min N (length a)) 'a)
+            (queue 'R X))) R))
+
+(de *Colors
+
+ (inh      . "inherit")
+ (cur      . "currentColor")
+ (trans    . "transparent")
+
+ (bla     . "rgb(0 0 0)") # black
+ (whi     . "rgb(255 255 255)") # white
+
+ (gra50   . "rgb(249 250 251)") # gray
+ (gra1    . "rgb(243 244 246)")
+ (gra2    . "rgb(229 231 235)")
+ (gra3    . "rgb(209 213 219)")
+ (gra4    . "rgb(156 163 175)")
+ (gra5    . "rgb(107 114 128)")
+ (gra6    . "rgb(75 85 99)")
+ (gra7    . "rgb(55 65 81)")
+ (gra8    . "rgb(31 41 55)")
+ (gra9    . "rgb(17 24 39)")
+ (gra950  . "rgb(3 7 18)")
+
+ (gre50 . "rgb(240 253 244)") # green
+ (gre1  . "rgb(220 252 231)")
+ (gre2  . "rgb(187 247 208)")
+ (gre3  . "rgb(134 239 172)")
+ (gre4  . "rgb(74 222 128)")
+ (gre5  . "rgb(34 197 94)")
+ (gre6  . "rgb(22 163 74)")
+ (gre7  . "rgb(21 128 61)")
+ (gre8  . "rgb(22 101 52)")
+ (gre9  . "rgb(20 83 45)")
+ (gre950 . "rgb(5 46 22)")
+
+ (tea50  . "rgb(240 253 250)") # teal
+ (tea1   . "rgb(204 251 241)")
+ (tea2   . "rgb(153 246 228)")
+ (tea3   . "rgb(94 234 212)")
+ (tea4   . "rgb(45 212 191)")
+ (tea5   . "rgb(20 184 166)")
+ (tea6   . "rgb(13 148 136)")
+ (tea7   . "rgb(15 118 110)")
+ (tea8   . "rgb(17 94 89)")
+ (tea9   . "rgb(19 78 74)")
+ (tea950 . "rgb(4 47 46)")
+
+ (red50 . "rgb(254 242 242)")
+ (red1  . "rgb(254 226 226)")
+ (red2  . "rgb(254 202 202)")
+ (red3  . "rgb(252 165 165)")
+ (red4  . "rgb(248 113 113)")
+ (red5  . "rgb(239 68 68)")
+ (red6  . "rgb(220 38 38)")
+ (red7  . "rgb(185 28 28)")
+ (red8  . "rgb(153 27 27)")
+ (red9  . "rgb(127 29 29)")
+ (red950 . "rgb(69 10 10)")
+
+ (blu50 .  "#eff6ff")
+ (blu1  .  "#dbeafe")
+ (blu2  .  "#bfdbfe")
+ (blu3  .  "#93c5fd")
+ (blu4  .  "#60a5fa")
+ (blu5  .  "#3b82f6")
+ (blu6  .  "#2563eb")
+ (blu7  .  "#1d4ed8")
+ (blu8  .  "#1e40af")
+ (blu9  .  "#1e3a8a")
+ (blu950 .  "#172554")
+
+)
+
+(setq Rest NIL) # rest of command-line args
+(while (opt)
+ (let O @
+  (cond
+   # ((= O "-c") (push '*Colors (str (opt))))
+   ((= O "-colors") (setq *Colors (append *Colors (mapcar '((X) (cons (car X) (name (cadr X)))) (subl (str (opt)) 2)))))
+   (T (queue 'Rest O)))))
+
+# color prefixes
+(de *CP "accent" "divide" "decor" "out" "bg" "b" "c")
+
+# (load "@lib/misc.l")
+(in (append '(grep "--no-filename" "--only-matching" "-w" "[0-9a-z:%./]\\+-") Rest)
+   (setq *Words (make (until (eof) (link (line T))))))
+(setq *Words (sort (uniq *Words)))
+(setq *Words (mapcar '((X) (cropr 1 X)) *Words)) # del trailing dash
+# (pp '*Words)
+
+# get color
+(de col (Word)
+   (let
+      (W (pack (last (split (chop Word) ":")))
+         Color (find '((C)(suf? C W)) (mapcar car *Colors))
+         W (when Color (cropr (length Color) W))
+         CP_ (find '((CP)(= CP W)) *CP) )
+      (when (or CP_ (= Word Color)) Color) ) )
+(test "tea7" (col "btea7"))
+(test "tea7" (col "bgtea7"))
+(test NIL (col "cbgtea7"))
+(test "tea7" (col "x:y:z:bgtea7"))
+(test "tea7" (col "tea7"))
+
+# get CSS vars from custom.css (like "--foo")
+(in '(grep "--no-filename" "--only-matching" "-w" "[-][-][a-z0-9]\\+" "custom.css")
+   (setq *CssVars (make (until (eof) (link (line T))))))
+(setq *CssVars (mapcar '((X) (pack (tail -2 (chop X)))) *CssVars)) # del leading --
+# (pp '*CssVars)
+(setq *CV (uniq (append *Words *CssVars))) # colors from my code + css vars from custom.css
+# (pp '*CV)
+
+# colors found in src code and custom.css
+(setq *FC (sort (uniq (delete NIL (mapcar col *CV) T))))
+# (pp '*FC)
+
+(de Sizes
+  (smm . 320)
+  (sm . 640)
+  (md . 768)
+  (mdd . 832)
+  (lg . 1024)
+  (lgg . 1184)
+  (xl . 1280)
+  (xxl . 1376)
+  )
+
+# print colors that start with rgb
+(when *FC
+  (prinl "html {")
+  (for FC *FC
+    (let A (assoc FC *Colors)
+      (if (or (pre? "rgb" (cdr A)) (pre? "#" (cdr A))) (prinl "  --" (car A) ": " (cdr A) ";"))))
+  (prinl "}"))
+
+# pseudo classes shortcuts
+(de *PCS
+  (h . "hover")
+  (f . "focus"))
+
+(de n (W)
+ (let L (cropl (length @) W)
+  (or
+   (and (assoc L Sizes) (pack (cdr @) "px"))
+   (and
+    (if (member "." (chop L)) L (pack (chop L) '("." "0")))
+    (format (/ (format @ 4) 4) 4)
+    (pack @ "rem"))
+   (let (X (split (chop L) "/")
+         N1 (format (car X))
+         N2 (format (cdr X)))
+    (and (num? N1) (num? N2) (< N1 N2)
+     (pack (insert 3  (chop (/ (* N1 10000000) N2)) ".") "%")))
+   L)))
+# (n "p0.5") => "0.1250rem"
+# (n "p1.5") => "0.3750rem" 
+# (n "p15") => "3.7500rem" 
+# (n "p1500") =>  "375.0000rem" 
+
+(de c () (assoc (cropl (length @) W) *Colors)) # get color
+(de cv () (pack "var(--" (car @) ")")) # color value
+
+(de p @
+ (prin ".")
+ (when CurSize (prin (pack CurSize "\\:")))
+ (for P PC (prin P "\\:")) # print PCS
+  # print word
+ (cond
+  ((or (pre? "spacex" W) (pre? "spacey" W) (pre? "divide" W))
+   (prin W "- > :not([hidden]) ~ :not([hidden])"))
+  (T (prin (pack (and
+               (chop W)
+               (rep @ "/" '("\\" "/"))
+               (rep @ "." '("\\" "."))
+               (rep @ "%" ' ("\\" "%"))) "-"))))
+ (mapc '((P) (prin ":" (or (cdr (assoc P *PCS)) P))) PC) # print expanded PCs
+ (prinl " {")
+ # print CSS declarations
+ (while (args) (prinl (pack "  " (next) ": " (next) ";")))
+ (prinl "}")
+ (prinl))
+
+# crop length
+(de cl (X) (pack (cropl (length @) W) X))
+
+(de toCss (W)
+   (setq PC (mapcar pack (head -1 (split (chop W) ":")))) # get pseudo-classes
+   (setq W (or (pack (cdr (lmem ":" (chop W)))) W))
+   (cond
+
+      # proj custom stuff, must be at top
+      # (dont move right100p2rem to custom.css, coz I used with with mdd size)
+      ((= W "r102") (p "right" "calc(100% + 2rem)"))
+      ((= W "grayed") (p "filter" "saturate(0.15)"))
+      # grid with 2 small columns
+      ((= W "grid2sm") (p "grid-template-columns" "6rem 6rem" "grid-template-rows" "6rem"))
+      ((= W "grid3sm") (p "grid-template-columns" "6rem 6rem 6rem"))
+      ((= W "grid2md") (p "grid-template-columns" "8rem 8rem" "grid-template-rows" "8rem"))
+      ((= W "grid4md") (p "grid-template-columns" "8rem 8rem 8rem 8rem"))
+      ((= W "thumbs") (p "transform" "scale(1.025)" "filter" "saturate(1)"))
+
+      ((= W "hid") (p "display" "none"))
+      ((= W "flex") (p "display" "flex"))
+      ((= W "ib") (p "display" "inline-block"))
+      ((= W "if") (p "display" "inline-flex"))
+      ((= W "block") (p "display" "block"))
+      ((= W "inline") (p "display" "inline"))
+      ((= W "grid") (p "display" "grid"))
+         
+      ((= W "vish") (p "visibility" "hidden"))
+      ((= W "visv") (p "visibility" "visible"))
+
+      ((= W "flexc") (p "display" "flex" "justify-content" "center"
+        "align-items" "center"))
+      ((= W "flexw") (p "flex-wrap" "wrap"))
+      ((= W "flexwr") (p "flex-wrap" "wrap-reverse"))
+      ((= W "flexnw") (p "flex-wrap" "nowrap"))
+      ((pre1 "flexs" W) (p "flex-shrink" (cropl (length @) W)))
+      ((pre1 "flexg" W) (p "flex-grow" (cropl (length @) W)))
+
+      ((= W "fdrr") (p "flex-direction" "row-reverse"))
+      ((= W "fdc") (p "flex-direction" "column"))
+
+      # screen reader only
+      ((= W "sr") (p "clip" "rect(1px, 1px, 1px, 1px)"
+                     "clip-path" "inset(50%)"
+                     "height" "1px"
+                     "width" "1px"
+                     "margin" "-1px"
+                     "overflow" "hidden"
+                     "padding" "0"
+                     "position" "absolute"))
+
+      ((pre1 "fw" W) (p "font-weight" (cropl (length @) W)))
+      ((= W "fsxs") (p "font-size" "0.75rem"))
+      ((= W "fssm") (p "font-size" "0.875rem"))
+      ((= W "fsbase") (p "font-size" "1rem"))
+      ((= W "fslg") (p "font-size" "1.125rem"))
+      ((= W "fsxl") (p "font-size" "1.25rem"))
+      ((= W "fs2xl") (p "font-size" "1.5rem"))
+      ((= W "fs3xl") (p "font-size" "1.875rem"))
+      ((= W "fs4xl") (p "font-size" "2.25rem"))
+      ((= W "fs5xl") (p "font-size" "3rem"))
+
+      ((= W "acs") (p "align-content" "start"))
+      ((= W "acc") (p "align-content" "center"))
+      ((= W "acsb") (p "align-content" "space-between"))
+      ((= W "acsa") (p "align-content" "space-around"))
+      ((= W "acfs") (p "align-content" "flex-start"))
+      ((= W "aistr") (p "align-items" "stretch"))
+      ((= W "aic") (p "align-items" "center"))
+      ((= W "aista") (p "align-items" "start"))
+      ((= W "aie") (p "align-items" "end"))
+      ((= W "aifs") (p "align-items" "flex-start"))
+
+      ((= W "jcc") (p "justify-content" "center"))
+      ((= W "jce") (p "justify-content" "end"))
+      ((= W "jcsb") (p "justify-content" "space-between"))
+      ((= W "jcsa") (p "justify-content" "space-around"))
+      ((= W "jcfs") (p "justify-content" "flex-start"))
+
+      ((= W "fillc") (p "fill" "currentColor"))
+
+      ((= W "fixed") (p "position" "fixed"))
+      ((= W "abs") (p "position" "absolute"))
+      ((= W "rel") (p "position" "relative"))
+
+      ((pre1 "top" W) (p "top" (cropl (length @) W)))
+      ((pre1 "right" W) (p "right" (cropl (length @) W)))
+      ((pre1 "bottom" W) (p "bottom" (cropl (length @) W)))
+      ((pre1 "left" W) (p "left" (cropl (length @) W)))
+
+      ((= W "valignba") (p "vertical-align" "baseline"))
+      ((= W "valignt") (p "vertical-align" "top"))
+      ((= W "valignm") (p "vertical-align" "middle"))
+      ((= W "valignb") (p "vertical-align" "bottom"))
+      ((= W "valigntt") (p "vertical-align" "text-top"))
+      ((= W "valigntb") (p "vertical-align" "text-bottom"))
+      ((= W "valigns") (p "vertical-align" "sub"))
+      ((= W "valignsup") (p "vertical-align" "super"))
+
+      ((= W "wsp") (p "white-space" "normal"))
+      ((= W "wspnw") (p "white-space" "nowrap"))
+      ((= W "wsppre") (p "white-space" "pre"))
+      ((= W "wspprel") (p "white-space" "pre-line"))
+      ((= W "wspprew") (p "white-space" "pre-wrap"))
+      ((= W "wspbs") (p "white-space" "break-spaces"))
+
+      ((= W "out") (p "outline-style" "solid"))
+      # outline-none from TailwindCss
+      ((= W "outn") (p "outline" "2px solid transparent"
+               "outline-offset" "2px"))
+
+      ((= W "outdashed") (p "outline-style" "dashed"))
+      ((= W "outdotted") (p "outline-style" "dotted"))
+      ((= W "outdouble") (p "outline-style" "double"))
+
+      ((pre1 "insetx" W) (p "right" (cropl (length @) W) "left" (cropl (length @) W)))
+      ((pre1 "minwmc" W) (p "min-width" "min-content"))
+      ((and (pre1 "minw" W) (n W)) (p "min-width" @))
+      ((and (pre1 "minh" W) (n W)) (p "min-height" @))
+      ((and (pre1 "maxw" W) (n W)) (p "max-width" @))
+      ((and (pre1 "maxh" W) (n W)) (p "max-height" @))
+      ((= W "ofh") (p "overflow" "hidden"))
+      ((pre1 "of" W) (p "overflow" (cropl (length @) W)))
+      ((pre1 "op" W) (p "opacity" (pack "0." (cropl (length @) W))))
+      ((pre1 "order" W) (p "order" (cropl (length @) W)))
+      ((pre1 "pe" W) (p "pointer-events" (cropl (length @) W)))
+
+      # COLORS: CAREFUL! If you add color here (longest at top) you must add
+      # them to ixvuD3 too
+      ((and (pre1 "accent" W) (c)) (p "accent-color" (cv)))
+      ((and (pre1 "divide" W) (c)) (p "border-color" (cv)))
+      ((and (pre1 "decor" W) (c)) (p "text-decoration-color" (cv)))
+      ((and (pre1 "out" W) (c)) (p "outline-color" (cv)))
+      ((and (pre1 "bg" W) (c)) (p "background-color" (cv)))
+      ((and (pre1 "b" W) (c)) (p "border-color" (cv)))
+      ((and (pre1 "c" W) (c)) (p "color" (cv)))
+
+      ((= W "dividey") (p "border-top-width" "1px"))
+      ((pre1 "dividey" W) (p "border-top-width" (cl "px")))
+
+      ((and (pre1 "py" W) (n W)) (p "padding-top" @ "padding-bottom" @))
+      ((and (pre1 "px" W) (n W)) (p "padding-left" @ "padding-right" @))
+      ((and (pre1 "pt" W) (n W)) (p "padding-top" @))
+      ((and (pre1 "pr" W) (n W)) (p "padding-right" @))
+      ((and (pre1 "pl" W) (n W)) (p "padding-left" @))
+      ((and (pre1 "pb" W) (n W)) (p "padding-bottom" @))
+      ((and (pre1 "p" W) (n W)) (p "padding" @))
+
+      ((and (pre1 "my" W) (n W)) (p "margin-top" @ "margin-bottom" @))
+      ((and (pre1 "mx" W) (n W)) (p "margin-left" @ "margin-right" @))
+      ((and (pre1 "mt" W) (n W)) (p "margin-top" @))
+      ((and (pre1 "mr" W) (n W)) (p "margin-right" @))
+      ((and (pre1 "ml" W) (n W)) (p "margin-left" @))
+      ((and (pre1 "mb" W) (n W)) (p "margin-bottom" @))
+      ((and (pre1 "m" W) (n W)) (p "margin" @))
+
+      ((and (pre1 "h" W) (n W)) (p "height" @))
+      ((and (pre1 "w" W) (n W)) (p "width" @))
+
+      ((= W "brnone") (p "border-radius" "0"))
+      ((= W "brmax") (p "border-radius" "9999px"))
+
+      ((= W "br1") (p "border-radius" "0.125rem"))
+      ((= W "brt1") (p "border-top-left-radius" "0.125rem"
+      "border-top-right-radius" "0.125rem"))
+      ((= W "brr1") (p "border-top-right-radius" "0.125rem"
+      "border-bottom-right-radius" "0.125rem"))
+      ((= W "brb1") (p "border-bottom-right-radius" "0.125rem"
+      "border-bottom-left-radius" "0.125rem"))
+      ((= W "brl1") (p "border-top-left-radius" "0.125rem"
+      "border-bottom-left-radius" "0.125rem"))
+
+      ((= W "br") (p "border-radius" "0.25rem"))
+      ((= W "brt") (p "border-top-left-radius" "0.25rem"
+      "border-top-right-radius" "0.25rem"))
+      ((= W "brr") (p "border-top-right-radius" "0.25rem"
+      "border-bottom-right-radius" "0.25rem"))
+      ((= W "brb") (p "border-bottom-right-radius" "0.25rem"
+      "border-bottom-left-radius" "0.25rem"))
+      ((= W "brl") (p "border-top-left-radius" "0.25rem"
+      "border-bottom-left-radius" "0.25rem"))
+
+      ((= W "br3") (p "border-radius" "0.375rem"))
+      ((= W "brt3") (p "border-top-left-radius" "0.375rem"
+      "border-top-right-radius" "0.375rem"))
+      ((= W "brr3") (p "border-top-right-radius" "0.375rem"
+      "border-bottom-right-radius" "0.375rem"))
+      ((= W "brb3") (p "border-bottom-right-radius" "0.375rem"
+      "border-bottom-left-radius" "0.375rem"))
+      ((= W "brl3") (p "border-top-left-radius" "0.375rem"
+      "border-bottom-left-radius" "0.375rem"))
+
+      ((= W "br4") (p "border-radius" "0.5rem"))
+      ((= W "brt4") (p "border-top-left-radius" "0.5rem"
+      "border-top-right-radius" "0.5rem"))
+      ((= W "brr4") (p "border-top-right-radius" "0.5rem"
+      "border-bottom-right-radius" "0.5rem"))
+      ((= W "brb4") (p "border-bottom-right-radius" "0.5rem"
+      "border-bottom-left-radius" "0.5rem"))
+      ((= W "brl4") (p "border-top-left-radius" "0.5rem"
+      "border-bottom-left-radius" "0.5rem"))
+
+      ((= W "br5") (p "border-radius" "0.75rem"))
+      ((= W "brt5") (p "border-top-left-radius" "0.75rem"
+      "border-top-right-radius" "0.75rem"))
+      ((= W "brr5") (p "border-top-right-radius" "0.75rem"
+      "border-bottom-right-radius" "0.75rem"))
+      ((= W "brb5") (p "border-bottom-right-radius" "0.75rem"
+      "border-bottom-left-radius" "0.75rem"))
+      ((= W "brl5") (p "border-top-left-radius" "0.75rem"
+      "border-bottom-left-radius" "0.75rem"))
+
+      ((pre1 "z" W) (p "z-index" (cropl (length @) W)))
+
+      ((= W "shadowlg") (p "box-shadow" "0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)"))
+
+      ((= W "b") (p "border-width" "1px"))
+      ((= W "bb") (p "border-bottom-width" "1px"))
+      ((= W "bt") (p "border-top-width" "1px"))
+      ((= W "bl") (p "border-left-width" "1px"))
+      ((= W "br") (p "border-right-width" "1px"))
+      ((= W "bx") (p "border-left-width" "1px" "border-right-width" "1px"))
+      ((= W "by") (p "border-top-width" "1px" "border-bottom-width" "1px"))
+      ((pre1 "bb" W) (p "border-bottom-width" (cl "px")))
+      ((pre1 "bt" W) (p "border-top-width" (cl "px")))
+      ((pre1 "bl" W) (p "border-left-width" (cl "px")))
+      ((pre1 "br" W) (p "border-right-width" (cl "px")))
+      ((pre1 "bx" W) (p "border-left-width" (cl "px") "border-right-width" (cl "px")))
+      ((pre1 "by" W) (p "border-top-width" (cl "px") "border-bottom-width" (cl "px")))
+      ((pre1 "b" W) (p "border-width" (cl "px")))
+
+      ((pre1 "lh" W) (p "line-height" (cropl (length @) W)))
+
+      ((and (pre1 "spacex" W) (n W)) (p "margin-left" @))
+      ((and (pre1 "spacey" W) (n W)) (p "margin-top" @))
+
+      ((pre1 "gridcols" W) (p "grid-template-columns" (pack "repeat(" (cropl (length @) W) ", minmax(0, 1fr))" ) ))
+
+      ((and (pre1 "gap" W) (n W)) (p "grid-gap" @ "gap" @))
+
+      ((pre1 "ta" W) (p "text-align" (cropl (length @) W)))
+
+      ((= W "floatl") (p "float" "left"))
+
+      ((pre1 "tdu" W) (p "text-decoration" "underline"))
+
+      ))
+
+
+(de toCssMedia (Size Words)
+ (setq Words (mapcar '((W) (pack (cdr (member ":" (chop W))))) Words))
+ (prinl "@media (min-width: " Size "px) {")
+ (mapc toCss Words)
+ (prinl "}") )
+
+# create global vars sm, md etc containing sm, md etc words
+(for S Sizes
+   (set (car S)
+      (filter '((W)(pre? (pack (car S) ":") W))  *Words)))
+(for S Sizes
+   (setq *Words (diff *Words (eval (car S)))))
+
+#  (for S Sizes (println (car S) (eval (car S)))) # debug
+
+(prinl "/* GENERATED CSS */")
+(prinl)
+
+# (toCss "by5-") # debug single word
+
+(mapc toCss *Words)
+
+(for S Sizes
+   # when there exists global var with size name (sm, md etc.)
+   (when (eval (car S))
+      (let CurSize (car S) (toCssMedia (cdr S) @))))
+
+(bye)
+
+# vim: set ft=picolisp syntax=picolisp:

@@ -1,0 +1,17 @@
+#!/bin/sh
+
+# general runner with shortcut attached to alt+F10 in dwm
+
+pgrep --full '\--server 8081' | xargs kill
+sleep 1
+cd ~/code/pil/alt
+if pil test.l -bye + 2> .testerr
+then
+  pil @lib/http.l @lib/xhtml.l @lib/form.l u.l s.l  --server 8081 + 2> .serr &
+else
+  printf "\n\n\n" > .serr
+  echo TEST.L FAILED > .serr
+  cat .testerr >> .serr
+  printf "\n\n\n" > .serr
+fi
+
